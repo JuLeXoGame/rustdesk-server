@@ -325,7 +325,10 @@ pub(crate) fn verify_request(
         return Err(AuthError("invalid authorization proof"));
     }
 
-    remember_nonce(&claims.device_public_key, nonce, claims.exp, now)?;
+    let nonce_expiry = claims
+        .exp
+        .min(timestamp.saturating_add(MAX_CLOCK_SKEW_SECONDS + 1));
+    remember_nonce(&claims.device_public_key, nonce, nonce_expiry, now)?;
     Ok(Some(claims))
 }
 
