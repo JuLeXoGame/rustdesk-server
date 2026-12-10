@@ -36,14 +36,7 @@ jobs:
           toolchain: "1.99.1"
       - run: python3 tools/check_security_dependencies.py
       - run: cargo install cargo-audit --locked --version 0.22.2
-      # Temporary exception, reviewed by 2026-12-31 (this step fails from 2027-01-01).
-      # RUSTSEC-2026-0459: SQLite < 3.54.0 bundled in libsqlite3-sys 0.30.1, pulled by
-      # sqlx-sqlite 0.8.6 for hbbs. Exposure needs a database file and a -wal file
-      # crafted by a third party and opened locally; hbbs only opens its own database.
-      # The patched libsqlite3-sys (>= 0.39.0) is not accepted by sqlx 0.8.x yet.
-      - name: Exceptions expire on 2026-12-31
-        run: test "$(date -u +%Y%m%d)" -lt 20270101
-      - run: cargo audit --deny unsound --ignore RUSTSEC-2026-0459
+      - run: cargo audit --deny unsound
       - if: hashFiles('ui/Cargo.lock') != ''
         run: cargo audit --deny unsound --file ui/Cargo.lock
 
